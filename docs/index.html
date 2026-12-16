@@ -227,6 +227,8 @@ main,footer,header{position:relative;z-index:2}
 .model__img{grid-column:1/span 6;aspect-ratio:4/3;border-radius:1.75rem;overflow:hidden;position:relative}
 .model__img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 700ms ease,transform 1200ms var(--ease-expo)}
 .model__img img[hidden]{display:block!important;opacity:0;transform:scale(1.06)}
+.model__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity 700ms ease}
+.model__video.is-on.is-cur{opacity:1}
 .model__card{grid-column:8/span 5;padding:clamp(1.5rem,3vw,2.5rem);display:grid;gap:1rem}
 .model__card .who{color:var(--ice-2);font-size:0.9375rem}
 .model__card h3{font-size:clamp(1.75rem,2.8vw,2.75rem);font-weight:600;letter-spacing:-.04em}
@@ -509,7 +511,8 @@ img{max-width:100%;height:auto}
           <p class="engine__tag"><b>Człowiek zatwierdza.</b> AI przyspiesza.</p>
         </div>
         <figure class="engine__visual glass" id="engineVisual">
-          <img width="1600" height="1200" src="/assets/hazeo-engine.webp" srcset="/assets/hazeo-engine-800.webp 800w, /assets/hazeo-engine.webp 1600w" sizes="(max-width:899px) 100vw, 45vw" alt="Szklany silnik z czerwonym rdzeniem: wiele czerwonych smug wpada do środka, wychodzi jeden promień – wiele leadów, jeden kwalifikowany wynik" loading="lazy">
+          <img width="1200" height="894" src="/assets/hazeo-engine-line.webp" srcset="/assets/hazeo-engine-line-800.webp 800w, /assets/hazeo-engine-line.webp 1200w" sizes="(max-width:899px) 100vw, 45vw" alt="Linia pięciu szklanych stacji: surowe kamienie wchodzą z lewej, a na końcu wychodzi gotowa czerwona kostka – pięć kroków od kontaktu do leada dla handlowca" loading="lazy">
+          <video class="engine__video" id="engineVideo" data-src="/assets/hazeo-engine-line" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
           <div class="engine__rail" aria-hidden="true"><i></i></div>
           <figcaption class="glass" id="engineCap"><b>Krok 1 z 5</b> · Ustalamy cel</figcaption>
         </figure>
@@ -547,8 +550,10 @@ img{max-width:100%;height:auto}
       </div>
       <div class="model">
         <div class="model__img glass" aria-hidden="false">
-          <img id="img-b2b" width="1200" height="900" src="/assets/hazeo-b2b.webp" srcset="/assets/hazeo-b2b-600.webp 600w, /assets/hazeo-b2b.webp 1200w" sizes="(max-width:899px) 100vw, 45vw" alt="Siatka szklanych bloków z jednym czerwonym blokiem pośrodku: precyzyjny wybór klienta B2B" loading="lazy">
-          <img id="img-b2c" width="1200" height="900" src="/assets/hazeo-b2c.webp" srcset="/assets/hazeo-b2c-600.webp 600w, /assets/hazeo-b2c.webp 1200w" sizes="(max-width:899px) 100vw, 45vw" alt="Czerwone kule przechodzące przez szklaną taflę: strumień klientów B2C" loading="lazy" hidden>
+          <img id="img-b2b" width="1200" height="894" src="/assets/hazeo-map-b2b.webp" srcset="/assets/hazeo-map-b2b-600.webp 600w, /assets/hazeo-map-b2b.webp 1200w" sizes="(max-width:899px) 100vw, 45vw" alt="Mapa wielu szklanych punktów-firm, przez którą biegnie jedna czerwona nić łącząca pięć wybranych: precyzyjne dotarcie do decydentów B2B" loading="lazy">
+          <img id="img-b2c" width="1200" height="894" src="/assets/hazeo-map-b2c.webp" srcset="/assets/hazeo-map-b2c-600.webp 600w, /assets/hazeo-map-b2c.webp 1200w" sizes="(max-width:899px) 100vw, 45vw" alt="Ta sama mapa rozświetlona siecią czerwonych połączeń: zasięg i popyt na dużą skalę w B2C" loading="lazy" hidden>
+          <video class="model__video" data-k="b2b" data-src="/assets/hazeo-map-b2b" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video class="model__video" data-k="b2c" data-src="/assets/hazeo-map-b2c" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         </div>
         <div class="model__card glass" id="model-card" role="tabpanel" aria-labelledby="tab-b2b" aria-live="polite">
           <span class="who" id="m-who">Firmy, dystrybutorzy, producenci, usługi profesjonalne</span>
@@ -790,22 +795,25 @@ img{max-width:100%;height:auto}
   })();
 
 
-  /* engine video: starts when the section comes near, pauses when it leaves */
+  /* engine video: starts when the section comes near, pauses when it leaves or the tab is hidden */
   (() => {
     const v = $('#engineVideo'); if (!v) return;
     const conn = navigator.connection || {};
     if (RM || conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')) return;
-    let started = false;
+    let started = false, near = false;
+    const sync = () => { if (started) near && !document.hidden ? v.play().catch(() => {}) : v.pause(); };
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !started) {
+      near = e.isIntersecting;
+      if (near && !started) {
         started = true; const b = v.dataset.src;
         v.innerHTML = '<source src="' + b + '.webm" type="video/webm"><source src="' + b + '.mp4" type="video/mp4">';
         v.addEventListener('playing', () => v.classList.add('is-on'), { once: true });
         v.addEventListener('error', () => v.remove(), true);
         v.load();
       }
-      if (started) e.isIntersecting && !document.hidden ? v.play().catch(() => {}) : v.pause();
+      sync();
     }, { rootMargin: '200px 0px' }).observe(v.parentElement);
+    document.addEventListener('visibilitychange', sync);
   })();
 
   /* hero: camera push-in and tiles parallax, locked to scroll */
@@ -864,12 +872,36 @@ img{max-width:100%;height:auto}
     b2b: { who: 'Firmy, dystrybutorzy, producenci, usługi profesjonalne', name: 'B2B Acquisition Engine', desc: 'System wyszukuje potencjalnych klientów, ocenia ich dopasowanie do oferty i pomaga prowadzić spersonalizowany proces sprzedaży.', bill: 'Wdrożenie systemu i abonament za obsługę oraz optymalizację. Opcjonalnie premie za jasno zdefiniowane wyniki.' },
     b2c: { who: 'Marki konsumenckie, e-commerce, usługi i lokalne biznesy', name: 'B2C Growth Engine', desc: 'System pozyskuje popyt, zwiększa konwersję i pomaga utrzymywać klientów, żeby wracali po kolejne zakupy.', bill: 'Miesięczna obsługa wzrostu, osobny budżet mediowy i wdrożenia automatyzacji.' },
   };
+  /* model videos: lazy, only the visible model plays, paused off-screen */
+  const modelVideo = (() => {
+    const vs = $$('.model__video'), box = $('.model__img'), conn = navigator.connection || {};
+    const off = !vs.length || RM || conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+    let cur = 'b2b', near = false;
+    const sync = () => vs.forEach((v) => {
+      const on = v.dataset.k === cur; v.classList.toggle('is-cur', on);
+      if (on && near && !v.dataset.started) {
+        v.dataset.started = '1'; const b = v.dataset.src;
+        v.innerHTML = '<source src="' + b + '.webm" type="video/webm"><source src="' + b + '.mp4" type="video/mp4">';
+        v.addEventListener('playing', () => v.classList.add('is-on'), { once: true });
+        v.addEventListener('error', () => v.remove(), true);
+        v.load();
+      }
+      if (!v.dataset.started) return;
+      on && near && !document.hidden ? v.play().catch(() => {}) : v.pause();
+    });
+    if (!off) {
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; sync(); }, { rootMargin: '200px 0px' }).observe(box);
+      document.addEventListener('visibilitychange', sync);
+    }
+    return (k) => { cur = k; if (!off) sync(); };
+  })();
   const tabs = [$('#tab-b2b'), $('#tab-b2c')], card = $('#model-card');
   const pick = (k, focus) => {
     tabs.forEach((t) => { const on = t.id === 'tab-' + k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
     card.setAttribute('aria-labelledby', 'tab-' + k);
     $('#m-who').textContent = M[k].who; $('#m-name').textContent = M[k].name; $('#m-desc').textContent = M[k].desc; $('#m-bill').textContent = M[k].bill;
     $('#img-b2b').hidden = k !== 'b2b'; $('#img-b2c').hidden = k !== 'b2c';
+    modelVideo(k);
     card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
   };
   tabs.forEach((t, i) => { t.addEventListener('click', () => pick(i ? 'b2c' : 'b2b')); t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); pick(i ? 'b2b' : 'b2c', true); } }); });
