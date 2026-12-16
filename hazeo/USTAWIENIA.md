@@ -22,6 +22,7 @@ Gałąź robocza: `claude/dazzling-archimedes-bpwna4`.
 - https://hazeo.pl – Hazeo Engine: pozyskiwanie klientów B2B i B2C (PL)
 - https://hazeo.pl/real-estate/ – Hazeo Engine dla nieruchomości (EN/PL)
 - https://hazeo.pl/producenci/ – strona dla producentów (PL)
+- https://hazeo.pl/probka/ – strona kampanii „Poproś o 5 firm” (PL), źródło: `hazeo/probka/`
 - https://hazeo.pl/polityka-prywatnosci.html – polityka prywatności i cookies (PL/EN)
 
 ## Hosting: GitHub Pages

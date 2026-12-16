@@ -73,6 +73,7 @@ SITEMAP = '''<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>https://hazeo.pl/</loc></url>
   <url><loc>https://hazeo.pl/real-estate/</loc></url>
   <url><loc>https://hazeo.pl/producenci/</loc></url>
+  <url><loc>https://hazeo.pl/probka/</loc></url>
   <url><loc>https://hazeo.pl/polityka-prywatnosci.html</loc></url>
 </urlset>
 '''
@@ -95,6 +96,8 @@ for d in OUT_DIRS:
     prod = os.path.join(root, 'producenci')
     if os.path.isdir(prod): shutil.rmtree(prod)
     shutil.copytree(os.path.join(HERE, 'producenci'), prod)
+    # /probka/ campaign page: sample of 5 companies (source: probka/)
+    shutil.copytree(os.path.join(HERE, 'probka'), os.path.join(root, 'probka'), dirs_exist_ok=True)
     for sub in ('css', 'fonts', 'js'):
         shutil.copytree(os.path.join(HERE, 'site/assets', sub), os.path.join(root, 'assets', sub), dirs_exist_ok=True)
 print('built home', len(home), '| real-estate', len(out))
